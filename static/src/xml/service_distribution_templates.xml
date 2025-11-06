@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- Field Widget Display -->
+    <t t-name="purchase_service_distribution.ServiceDistributionWidget" owl="1">
+        <div class="o_service_distribution">
+            <t t-if="props.record.data.product_type === 'service'">
+                <button type="button" class="btn btn-outline-primary btn-sm" t-on-click="openEditor">
+                    Edit Distribution
+                </button>
+                <span class="ms-2 text-muted">
+                    <t t-esc="Object.values(state.data || {}).reduce((a,b)=>a+parseFloat(b||0),0).toFixed(2)"/> /
+                    <t t-esc="state.total.toFixed(2)"/>
+                </span>
+            </t>
+            <t t-else="">
+                <span>--</span>
+            </t>
+        </div>
+    </t>
+
+    <!-- Modal Dialog -->
+    <t t-name="purchase_service_distribution.ServiceDistributionDialog" owl="1">
+        <div class="modal-body">
+            <h5>Service Distribution</h5>
+
+            <table class="table table-sm table-hover">
+                <thead>
+                    <tr><th>Product</th><th>Amount</th><th></th></tr>
+                </thead>
+                <tbody>
+                    <t t-foreach="state.rows" t-as="row">
+                        <tr>
+                            <td>
+                                <t t-esc="props.products.find(p => p.id == row.id)?.display_name || row.id"/>
+                            </td>
+                            <td>
+                                <input type="number" t-att-value="row.amount"
+                                    t-on-change="(ev) => updateAmount(ev, row.id)"
+                                    class="form-control form-control-sm"/>
+                            </td>
+                            <td>
+                                <button class="btn btn-sm btn-link text-danger"
+                                    t-on-click="() => removeRow(row.id)">✕</button>
+                            </td>
+                        </tr>
+                    </t>
+                </tbody>
+            </table>
+
+            <select class="form-select form-select-sm mt-2" t-on-change="addRow">
+                <option value="">Add Product...</option>
+                <t t-foreach="props.products" t-as="p">
+                    <option t-att-value="p.id" t-esc="p.display_name"/>
+                </t>
+            </select>
+
+            <div class="mt-3">
+                <div><b>Sum:</b> <t t-esc="sum.toFixed(2)"/> / <t t-esc="props.total.toFixed(2)"/></div>
+                <div t-if="Math.abs(sum - props.total) > 0.001" class="text-danger">
+                    ⚠ Total does not match!
+                </div>
+                <button class="btn btn-primary btn-sm mt-2 float-end" t-on-click="save">Save</button>
+            </div>
+        </div>
+    </t>
+</templates>
